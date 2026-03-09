@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Placement Drives</h2>
+
+<table class="table table-bordered">
+
+<tr>
+<th>ID</th>
+<th>Job Title</th>
+<th>Eligibility</th>
+<th>Deadline</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+{% for d in drives %}
+
+<tr>
+
+<td>{{ d.id }}</td>
+<td>{{ d.job_title }}</td>
+<td>{{ d.eligibility }}</td>
+<td>{{ d.deadline }}</td>
+<td>{{ d.status }}</td>
+
+<td>
+
+{% if d.status == "Pending" %}
+
+<a href="/admin/drive/approve/{{ d.id }}" class="btn btn-success btn-sm">
+Approve
+</a>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

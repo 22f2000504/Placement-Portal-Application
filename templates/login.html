@@ -16,8 +16,30 @@
 <input type="password" name="password" class="form-control">
 </div>
 
+<div class="mb-3">
+
+<label>User Type</label>
+
+<select name="role" class="form-control">
+
+<option value="student">Student</option>
+<option value="company">Company</option>
+<option value="admin">Admin</option>
+
+</select>
+
+</div>
+
 <button class="btn btn-primary">Login</button>
 
 </form>
+
+<hr>
+
+<a href="/student/register">Student Register</a>
+
+<br>
+
+<a href="/company/register">Company Register</a>
 
 {% endblock %}

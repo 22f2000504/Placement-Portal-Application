@@ -1,0 +1,31 @@
+body{
+    background-color:#f4f6f9;
+}
+
+.navbar{
+    padding:15px;
+}
+
+.navbar-brand{
+    font-size:22px;
+    font-weight:bold;
+}
+
+.dashboard-card{
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0px 3px 8px rgba(0,0,0,0.1);
+    background:white;
+}
+
+.dashboard-title{
+    margin-bottom:20px;
+}
+
+.btn-custom{
+    margin-top:10px;
+}
+
+.container{
+    margin-top:40px;
+}

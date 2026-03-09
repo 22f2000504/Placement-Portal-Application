@@ -38,6 +38,7 @@ def create_tables():
     CREATE TABLE IF NOT EXISTS companies(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT,
+        email TEXT,
         hr_contact TEXT,
         website TEXT,
         password TEXT,
