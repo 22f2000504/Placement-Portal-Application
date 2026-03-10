@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Available Placement Drives</h2>
+
+<table class="table table-bordered">
+
+<tr>
+<th>Job Title</th>
+<th>Description</th>
+<th>Eligibility</th>
+<th>Deadline</th>
+<th>Action</th>
+</tr>
+
+{% for d in drives %}
+
+<tr>
+
+<td>{{ d.job_title }}</td>
+<td>{{ d.description }}</td>
+<td>{{ d.eligibility }}</td>
+<td>{{ d.deadline }}</td>
+
+<td>
+
+<a href="/student/apply/{{ d.id }}" class="btn btn-success btn-sm">
+Apply
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

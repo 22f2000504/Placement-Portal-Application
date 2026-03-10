@@ -105,7 +105,31 @@ def company_dashboard():
 
 @app.route("/admin/dashboard")
 def admin_dashboard():
-    return render_template("admin_dashboard.html")
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute("SELECT COUNT(*) FROM students")
+    students = cur.fetchone()[0]
+
+    cur.execute("SELECT COUNT(*) FROM companies")
+    companies = cur.fetchone()[0]
+
+    cur.execute("SELECT COUNT(*) FROM drives")
+    drives = cur.fetchone()[0]
+
+    cur.execute("SELECT COUNT(*) FROM applications")
+    applications = cur.fetchone()[0]
+
+    conn.close()
+
+    return render_template(
+        "admin_dashboard.html",
+        students=students,
+        companies=companies,
+        drives=drives,
+        applications=applications
+    )
 
 @app.route("/admin/companies")
 def admin_companies():
@@ -144,6 +168,22 @@ def approve_company(id):
     cur = conn.cursor()
 
     cur.execute("UPDATE companies SET approved=1 WHERE id=?", (id,))
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/admin/companies")
+
+@app.route("/admin/company/reject/<int:id>")
+def reject_company(id):
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute(
+        "UPDATE companies SET approved=-1 WHERE id=?",
+        (id,)
+    )
 
     conn.commit()
     conn.close()
@@ -205,6 +245,136 @@ def approve_drive(id):
     conn.close()
 
     return redirect("/admin/drives")
+
+@app.route("/admin/drive/reject/<int:id>")
+def reject_drive(id):
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute(
+        "UPDATE drives SET status='Rejected' WHERE id=?",
+        (id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/admin/drives")
+
+@app.route("/student/drives")
+def student_drives():
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute("SELECT * FROM drives WHERE status='Approved'")
+
+    drives = cur.fetchall()
+
+    conn.close()
+
+    return render_template("student_drives.html", drives=drives)
+
+@app.route("/student/apply/<int:id>")
+def apply_drive(id):
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    # check if already applied
+    cur.execute(
+        "SELECT * FROM applications WHERE student_id=? AND drive_id=?",
+        (1,id)
+    )
+
+    existing = cur.fetchone()
+
+    if existing:
+        conn.close()
+        return "You have already applied for this drive"
+
+    cur.execute(
+        "INSERT INTO applications(student_id,drive_id,status) VALUES(?,?,?)",
+        (1,id,"Applied")
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/student/drives")
+
+@app.route("/student/applications")
+def student_applications():
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute("""
+    SELECT drives.job_title, applications.status
+    FROM applications
+    JOIN drives ON applications.drive_id = drives.id
+    WHERE applications.student_id=?
+    """,(1,))
+
+    applications = cur.fetchall()
+
+    conn.close()
+
+    return render_template(
+        "student_applications.html",
+        applications=applications
+    )
+
+@app.route("/company/applications")
+def company_applications():
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute("""
+    SELECT applications.id, applications.student_id, applications.status, drives.job_title
+    FROM applications
+    JOIN drives ON applications.drive_id = drives.id
+    """)
+
+    applications = cur.fetchall()
+
+    conn.close()
+
+    return render_template("company_applications.html", applications=applications)
+
+@app.route("/company/application/shortlist/<int:id>")
+def shortlist_application(id):
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute(
+        "UPDATE applications SET status='Shortlisted' WHERE id=?",
+        (id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/company/applications")
+
+@app.route("/company/application/reject/<int:id>")
+def reject_application(id):
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute(
+        "UPDATE applications SET status='Rejected' WHERE id=?",
+        (id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/company/applications")
 
 if __name__ == "__main__":
     create_tables()
